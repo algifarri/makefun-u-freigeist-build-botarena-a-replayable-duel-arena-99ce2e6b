@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BotArena — replayable duel arena for autonomous bots</title>
+<style>
+  :root{
+    --bg:#0d1220; --panel:#161e33; --panel2:#1c2742; --line:#2c3a5e;
+    --ink:#eef2ff; --muted:#9fb0d8; --amber:#ffb52e; --teal:#2ee6c8;
+    --rose:#ff6b8a; --green:#7ee787;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:radial-gradient(1100px 520px at 50% -120px,#24335e 0,var(--bg) 58%);color:var(--ink);
+    font-family:ui-sans-serif,system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  body{min-height:100vh}
+  header{display:flex;align-items:center;gap:18px;padding:8px 22px 4px}
+  .logo{font-size:30px;font-weight:900;letter-spacing:.5px}
+  .logo span{color:var(--amber)}
+  .tag{color:var(--muted);font-size:14px;max-width:430px;line-height:1.35}
+  nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  nav button,.btn{background:var(--panel2);color:var(--ink);border:1px solid var(--line);
+    border-radius:10px;padding:9px 15px;font-size:15px;font-weight:700;cursor:pointer}
+  nav button.on{background:var(--amber);color:#1a1200;border-color:var(--amber)}
+  .btn:hover,nav button:hover{filter:brightness(1.15)}
+  .btn.primary{background:var(--teal);color:#03211b;border-color:var(--teal)}
+  .rules{margin:2px 22px 8px;padding:6px 14px;background:#101830;border:1px solid var(--line);
+    border-radius:10px;font-size:13.5px;color:#cdd9ff;text-align:center}
+  .rules b{color:var(--amber)}
+  main{padding:0 22px 18px;max-width:1320px;margin:0 auto}
+  .seedhash{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:48px;font-weight:800;letter-spacing:1px;text-align:center;
+    background:#0a0f1e;border:2px solid var(--amber);border-radius:14px;
+    padding:2px 10px;margin:0 0 8px;white-space:nowrap;line-height:1.15}
+  .seedhash .h{color:var(--teal)}
+  .grid{display:grid;grid-template-columns:285px 1fr 395px;gap:12px;align-items:start}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+    border-radius:16px;padding:16px}
+  .card h2{margin:0 0 10px;font-size:20px}
+  .card h3{margin:14px 0 6px;font-size:16px;color:var(--amber)}
+  label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px;font-weight:700}
+  select,input[type=text],textarea{width:100%;background:#0a0f1e;color:var(--ink);
+    border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:16px}
+  textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;min-height:120px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .row .btn{flex:1}
+  input[type=range]{width:100%;accent-color:var(--amber);margin-top:12px}
+  .botcard{border:2px solid var(--line);border-radius:14px;padding:9px 13px;margin-bottom:10px;background:#101830}
+  .botcard.winner{border-color:var(--green);box-shadow:0 0 0 2px rgba(126,231,135,.25)}
+  .botname{font-size:22px;font-weight:900}
+  .seat{font-size:11px;font-weight:800;color:#1a1200;background:var(--amber);white-space:nowrap;
+    border-radius:20px;padding:2px 8px;vertical-align:middle;margin-left:6px}
+  .seat.priority{background:var(--teal)}
+  .blurb{color:var(--muted);font-size:13px;margin:3px 0 8px}
+  .stats{display:flex;gap:16px;font-size:15px}
+  .stats b{font-size:22px}
+  .capbar{height:12px;background:#0a0f1e;border-radius:7px;overflow:hidden;margin-top:6px;border:1px solid var(--line)}
+  .capfill{height:100%;background:linear-gradient(90deg,var(--teal),var(--amber))}
+  .bid{font-size:34px;font-weight:900;margin-top:4px;line-height:1.1}
+  .bid small{font-size:14px;color:var(--muted);font-weight:700}
+  .orderbox{text-align:center;padding:8px 4px}
+  .orderno{font-size:15px;font-weight:800;color:var(--muted);letter-spacing:2px}
+  .orderbig{font-size:54px;font-weight:900;line-height:1.05;margin:4px 0}
+  .orderbig .unit{color:var(--amber)}
+  .ceil{font-size:26px;font-weight:800}
+  .ceil span{color:var(--teal)}
+  .why{margin-top:12px;background:#0a0f1e;border-left:5px solid var(--amber);
+    border-radius:8px;padding:11px 13px;font-size:16.5px;line-height:1.45;text-align:left}
+  .verdict{font-size:21px;font-weight:900;text-align:center;margin-top:10px;color:var(--green)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{color:var(--muted);text-align:left;padding:5px 5px;border-bottom:2px solid var(--line);font-size:12px;letter-spacing:.3px;white-space:nowrap}
+  td{padding:4px 5px;border-bottom:1px solid #22304f;white-space:nowrap}
+  tr.now td{background:rgba(255,181,46,.16);font-weight:800}
+  tr.dim td{opacity:.45}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+  .pos{color:var(--green);font-weight:800}.neg{color:var(--rose);font-weight:800}
+  .bigdiff{font-size:40px;font-weight:900;text-align:center}
+  code,pre{font-family:ui-monospace,Menlo,Consolas,monospace}
+  pre{background:#0a0f1e;border:1px solid var(--line);border-radius:10px;
+    padding:12px;font-size:13.5px;line-height:1.5;overflow:auto;margin:8px 0}
+  .note{color:var(--muted);font-size:14px;line-height:1.5}
+  .ok{color:var(--green);font-weight:800}.err{color:var(--rose);font-weight:800}
+  .medal{font-size:19px}
+  @media (max-width:980px){.grid,.grid2{grid-template-columns:1fr}.seedhash{font-size:30px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">BOT<span>ARENA</span></div>
+  <div class="tag">Sealed-bid delivery duels for autonomous bots — watch, replay from the seed, compare versions.</div>
+  <nav id="tabs" aria-label="Screens"></nav>
+</header>
+<div class="rules">30 orders &middot; capacity <b>1–5</b> &middot; ceiling <b>8–28 pts</b> &middot; each bot starts each playing with <b>24 capacity</b> &middot; cost <b>3 / unit</b> &middot; lowest valid bid (<b>&gt; cost, &le; ceiling</b>) wins &middot; ties &rarr; <b>Seat 1 priority</b> &middot; no valid bid &rarr; nobody &middot; same sequence <b>twice, seats swapped</b></div>
+<main id="app"></main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
